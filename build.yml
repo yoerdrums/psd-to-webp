@@ -1,0 +1,61 @@
+name: Build PSD→WebP App
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install psd-tools Pillow pyinstaller
+
+      - name: Build .exe
+        run: |
+          pyinstaller --onefile --windowed --name "PSD-to-WebP" psd_to_webp_gui.py
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: PSD-to-WebP-Windows
+          path: dist/PSD-to-WebP.exe
+
+  build-mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install psd-tools Pillow pyinstaller
+
+      - name: Build .app
+        run: |
+          pyinstaller --onefile --windowed --name "PSD-to-WebP" psd_to_webp_gui.py
+
+      - name: Zip .app
+        run: |
+          cd dist
+          zip -r PSD-to-WebP-Mac.zip "PSD-to-WebP"
+
+      - name: Upload Mac build
+        uses: actions/upload-artifact@v4
+        with:
+          name: PSD-to-WebP-Mac
+          path: dist/PSD-to-WebP-Mac.zip
